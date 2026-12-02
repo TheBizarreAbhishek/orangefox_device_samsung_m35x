@@ -124,7 +124,6 @@ jobs:
           twrp/out/target/product/m35x/recovery.img
           twrp/out/target/product/m35x/OrangeFox-Unofficial-m35x.tar
           twrp/out/target/product/m35x/OrangeFox*.zip
-        # OrangeFox fox_12.1 CI
-name: OrangeFox Release Build for Samsung Galaxy M35 5G - SM-M356B (m35x) // ${{ env.BUILD_DATE }}
+        name: OrangeFox Release Build for Samsung Galaxy M35 5G - SM-M356B (m35x) // ${{ env.BUILD_DATE }}
         tag_name: ${{ github.run_id }}
         body_path: changelog.txt
