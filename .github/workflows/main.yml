@@ -1,17 +1,17 @@
-name: TWRP
+name: OrangeFox
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - 'android-12.1'
+      - 'fox_12.1'
 
     paths:
       - 'version.mk'
 
 jobs:
   build:
-    name: Build TWRP by ${{ github.actor }}
+    name: Build OrangeFox by ${{ github.actor }}
     runs-on: ubuntu-22.04
     if: github.event.repository.owner.id == github.event.sender.id
     permissions:
@@ -62,6 +62,11 @@ jobs:
         git config --global user.email "164913157+TheBizarreAbhishek@users.noreply.github.com"
         repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
         repo sync -j$(nproc --all) --force-sync
+        rm -rf bootable/recovery
+        git clone https://gitlab.com/OrangeFox/bootable/Recovery.git -b fox_12.1 --depth=1 bootable/recovery
+        find bootable/recovery -name "*.sh" -exec chmod +x {} \;
+        find bootable/recovery -name "*.py" -exec chmod +x {} \; 2>/dev/null || true
+        find bootable/recovery/prebuilt -type f -exec chmod +x {} \; 2>/dev/null || true
 
     - name: Clone Device Tree
       run: |
@@ -79,39 +84,35 @@ jobs:
         export USE_CCACHE=1
         export CCACHE_EXEC=/usr/bin/ccache
         sed -i 's/return sandboxConfig\.working/return false/g' build/soong/ui/build/sandbox_linux.go
+        export FOX_BUILD_DEVICE=m35x
+        source device/samsung/m35x/vendorsetup.sh m35x
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
+        export BUILD_BROKEN_DUP_RULES=true
+        export BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES=true
         lunch twrp_m35x-eng && make clean && mka recoveryimage
         echo "Done building your recovery.img"
         cd out/target/product/m35x
         echo "Creating tar archive for ODIN flashing..."
-        tar -cvf recovery.tar recovery.img
+        tar -cvf OrangeFox-Unofficial-m35x.tar recovery.img
         echo "Done, download it and flash."
-        
 
     - name: Set Body
       run: |
         echo -e \
         "
-        ## Unofficial Build for Samsung Galaxy M35 5G - SM-M356B (M35x)
-        _Note: Flash at your own risk. This build were still in the process of testing._
+        ## Unofficial OrangeFox Build for Samsung Galaxy M35 5G - SM-M356B (m35x)
         ### Resources
         * [TWRP Manifest](https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp/tree/twrp-12.1)
+        * [OrangeFox Recovery](https://gitlab.com/OrangeFox/bootable/Recovery/-/tree/fox_12.1)
         * [Device Tree](https://github.com/${{ github.repository }}/tree/${{ github.ref_name }})
         
         Build Device: m35x
         Build Date: ${{ env.BUILD_DATE }}
-        Build Release: Unofficial Beta
-        Build Branch: 12.1 (v3.7.1)
-        Compatibility: Android 12+
-        Custom Version: ${{ env.VERSION }}
-        
-        ### What's new?
-        * To be edited...
-        * [Full Changelog](https://github.com/${{ github.repository }}/compare/${{ env.COMMIT_ID2 }}...${{ env.COMMIT_ID }})
-
-        ### Trigger Event
-        _This build were compiled by triggering branch ${{ github.ref_name }} of current tree, triggered by a push event in [version makefile](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/version.mk)._
+        Build Release: Unofficial
+        Build Branch: fox_12.1
+        Compatibility: One UI 6-9 / Android 14-17 (FBE v2 + Weaver + KeyMint V2)
+        Maintainer: Abhishek Babu
         * [Last Commit](https://github.com/${{ github.repository }}/commit/${{ env.COMMIT_ID }})
         " > changelog.txt
 
@@ -120,7 +121,8 @@ jobs:
       with:
         files: |
           twrp/out/target/product/m35x/recovery.img
-          twrp/out/target/product/m35x/recovery.tar
-        name: TWRP Release Build for Samsung Galaxy M35 5G - SM-M356B (m35x) // ${{ env.BUILD_DATE }}
+          twrp/out/target/product/m35x/OrangeFox-Unofficial-m35x.tar
+          twrp/out/target/product/m35x/OrangeFox*.zip
+        name: OrangeFox Release Build for Samsung Galaxy M35 5G - SM-M356B (m35x) // ${{ env.BUILD_DATE }}
         tag_name: ${{ github.run_id }}
         body_path: changelog.txt
