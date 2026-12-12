@@ -34,6 +34,15 @@ on property:twrp.decrypt.done=true
     stop vendor.keymint-default
     stop vendor.gatekeeper-1-0
     stop hermesd
+    exec - root root -- /system/bin/umount -l /vendor
+
+on property:twrp.user.0.decrypt=1
+    stop tz_service
+    stop tzts_service
+    stop vendor.keymint-default
+    stop vendor.gatekeeper-1-0
+    stop hermesd
+    exec - root root -- /system/bin/umount -l /vendor
 
 service tz_service /vendor/bin/tzdaemon
     user root
