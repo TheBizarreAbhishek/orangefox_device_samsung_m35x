@@ -84,12 +84,15 @@ jobs:
         export CCACHE_EXEC=/usr/bin/ccache
         sed -i 's/return sandboxConfig\.working/return false/g' build/soong/ui/build/sandbox_linux.go
         export FOX_BUILD_DEVICE=m35x
+        set +e
         source device/samsung/m35x/vendorsetup.sh m35x
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
         export BUILD_BROKEN_DUP_RULES=true
         export BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES=true
-        lunch twrp_m35x-eng && make clean && mka adbd recoveryimage
+        lunch twrp_m35x-eng
+        set -e
+        make clean && mka adbd recoveryimage
         echo "Done building your recovery.img"
         cd out/target/product/m35x
         echo "Creating tar archive for ODIN flashing..."
