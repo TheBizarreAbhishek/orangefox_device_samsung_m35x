@@ -4,8 +4,8 @@ if [ "${FOX_BUILD_DEVICE:-}" = "m35x" ] || [ "${1:-}" = "m35x" ]; then
     export FOX_BUILD_DEVICE=m35x
     export FOX_BUILD_TYPE=Unofficial
     export OF_MAINTAINER="Abhishek Babu"
+    export OF_MAINTAINER_AVATAR="device/samsung/m35x/maintainer.png"
     export FOX_TARGET_DEVICES=m35x
-    export FOX_VANILLA_BUILD=1
     unset OF_SKIP_FBE_DECRYPTION
     export OF_SKIP_DECRYPTED_ADOPTED_STORAGE=1
     export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
