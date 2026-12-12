@@ -1,11 +1,11 @@
-# OrangeFox fox_12.1 CI
+# OrangeFox fox_16.0 CI
 name: OrangeFox
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - 'fox_12.1'
+      - 'fox_16.0'
 
     paths:
       - 'version.mk'
@@ -61,7 +61,7 @@ jobs:
         git config --global user.email "164913157+TheBizarreAbhishek@users.noreply.github.com"
         git clone https://gitlab.com/OrangeFox/sync.git ~/ofox_sync
         cd ~/ofox_sync
-        ./orangefox_sync.sh --branch 12.1 --path "$GITHUB_WORKSPACE/twrp"
+        ./orangefox_sync.sh --branch 16.0 --path "$GITHUB_WORKSPACE/twrp"
         cd "$GITHUB_WORKSPACE/twrp"
         find bootable/recovery vendor/recovery -name "*.sh" -exec chmod +x {} \;
         find bootable/recovery vendor/recovery -name "*.py" -exec chmod +x {} \; 2>/dev/null || true
@@ -82,7 +82,7 @@ jobs:
         cd twrp
         export USE_CCACHE=1
         export CCACHE_EXEC=/usr/bin/ccache
-        sed -i 's/return sandboxConfig\.working/return false/g' build/soong/ui/build/sandbox_linux.go
+        sed -i 's/return sandboxConfig\.working/return false/g' build/soong/ui/build/sandbox_linux.go || true
         export FOX_BUILD_DEVICE=m35x
         set +e
         source device/samsung/m35x/vendorsetup.sh m35x
@@ -90,9 +90,9 @@ jobs:
         export ALLOW_MISSING_DEPENDENCIES=true
         export BUILD_BROKEN_DUP_RULES=true
         export BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES=true
-        lunch twrp_m35x-eng
+        lunch twrp_m35x-bp2a-eng || lunch twrp_m35x-eng
         set -e
-        make clean && mka adbd recoveryimage
+        mka adbd recoveryimage
         echo "Done building your recovery.img"
         cd out/target/product/m35x
         echo "Creating tar archive for ODIN flashing..."
@@ -105,14 +105,14 @@ jobs:
         "
         ## Unofficial OrangeFox Build for Samsung Galaxy M35 5G - SM-M356B (m35x)
         ### Resources
-        * [TWRP Manifest](https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp/tree/twrp-12.1)
-        * [OrangeFox Recovery](https://gitlab.com/OrangeFox/bootable/Recovery/-/tree/fox_12.1)
+        * [OrangeFox Manifest](https://gitlab.com/OrangeFox/Manifest/-/tree/fox_16.0)
+        * [OrangeFox Recovery](https://gitlab.com/OrangeFox/bootable/Recovery/-/tree/fox_16.0)
         * [Device Tree](https://github.com/${{ github.repository }}/tree/${{ github.ref_name }})
         
         Build Device: m35x
         Build Date: ${{ env.BUILD_DATE }}
         Build Release: Unofficial
-        Build Branch: fox_12.1
+        Build Branch: fox_16.0
         Compatibility: One UI 6-9 / Android 14-17 (FBE v2 + Weaver + KeyMint V2)
         Maintainer: Abhishek Babu
         * [Last Commit](https://github.com/${{ github.repository }}/commit/${{ env.COMMIT_ID }})

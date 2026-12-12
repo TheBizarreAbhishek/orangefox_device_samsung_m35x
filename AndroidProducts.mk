@@ -9,4 +9,5 @@ PRODUCT_MAKEFILES := \
     $(LOCAL_DIR)/twrp_m35x.mk
 
 COMMON_LUNCH_CHOICES := \
+    twrp_m35x-bp2a-eng \
     twrp_m35x-eng 
