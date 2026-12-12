@@ -57,15 +57,12 @@ jobs:
 
     - name: Initialize Repo
       run: |
-        mkdir twrp
-        cd twrp
         git config --global user.name "Abhishek Babu"
         git config --global user.email "164913157+TheBizarreAbhishek@users.noreply.github.com"
-        repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
-        repo sync -j$(nproc --all) --force-sync
-        rm -rf bootable/recovery vendor/recovery
-        git clone https://gitlab.com/OrangeFox/bootable/Recovery.git -b fox_12.1 --depth=1 bootable/recovery
-        git clone https://gitlab.com/OrangeFox/vendor/recovery.git -b fox_12.1 --depth=1 vendor/recovery
+        git clone https://gitlab.com/OrangeFox/sync.git ~/ofox_sync
+        cd ~/ofox_sync
+        ./orangefox_sync.sh --branch 12.1 --path "$GITHUB_WORKSPACE/twrp"
+        cd "$GITHUB_WORKSPACE/twrp"
         find bootable/recovery vendor/recovery -name "*.sh" -exec chmod +x {} \;
         find bootable/recovery vendor/recovery -name "*.py" -exec chmod +x {} \; 2>/dev/null || true
         find bootable/recovery/prebuilt -type f -exec chmod +x {} \; 2>/dev/null || true
