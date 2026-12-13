@@ -1,6 +1,3 @@
-on property:ro.crypto.state=encrypted && property:ro.crypto.type=file
-    install_keyring
-
 on fs
     wait /dev/block/by-name/efs
     mount ext4 /dev/block/by-name/efs /mnt/vendor/efs nosuid nodev noatime noauto_da_alloc,discard,journal_checksum,data=ordered,errors=panic
